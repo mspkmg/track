@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TMJH | Track Your Order</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="logo.png">
+    
+    <!-- Premium Font: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Libraries for PDF and Image Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        :root {
+            /* Warm, elegant luxury palette */
+            --bg-body: #FDFBF9; /* Warm Pearl */
+            --bg-card: #FFFFFF;
+            
+            /* Rose Gold / Champagne Tones */
+            --brand-rose: #D1A394; 
+            --brand-rose-dark: #B58474;
+            --brand-rose-light: #FDF9F7;
+            --brand-rose-muted: #EADCD6;
+            
+            /* Text Colors */
+            --text-main: #2A2523;
+            --text-muted: #8E8581;
+            --text-light: #C4BDB9;
+            
+            --font-main: 'Poppins', sans-serif;
+            --transition-smooth: 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+            --transition-fast: 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            
+            /* Premium Soft App Shadows */
+            --shadow-float: 0 -10px 40px rgba(209, 163, 148, 0.15);
+            --shadow-card: 0 16px 32px rgba(0, 0, 0, 0.04);
+            --shadow-img: 0 20px 40px rgba(0, 0, 0, 0.12);
+            --shadow-btn: 0 12px 24px rgba(181, 132, 116, 0.25);
+            
+            /* Organic Curves */
+            --radius-huge: 50px;
+            --radius-lg: 32px;
+            --radius-md: 24px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        header {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            padding: 24px 5%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .header-logo-img {
+            height: 40px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 8px rgba(0,0,0,0.15));
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            color: var(--bg-card);
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .brand-abbr {
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.1;
+            letter-spacing: 0.5px;
+        }
+
+        .brand-full {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .hero-banner {
+            width: 100%;
+            height: 400px;
+            background-image: linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.0) 40%, rgba(253,251,249,0.9) 100%), url('bg.png');
+            background-size: cover;
+            background-position: center 30%;
+            position: relative;
+            z-index: 10;
+            animation: fadeIn 1.2s var(--transition-smooth);
+        }
+
+        .content-sheet {
+            background: var(--bg-card);
+            flex: 1;
+            margin-top: -80px;
+            border-top-left-radius: var(--radius-huge);
+            border-top-right-radius: var(--radius-huge);
+            padding: 40px 24px 60px;
+            box-shadow: var(--shadow-float);
+            position: relative;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden; 
+        }
+
+        /* Huge Transparent Watermark inside white area */
+        .sheet-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120%;
+            height: 120%;
+            max-width: 800px;
+            background-image: url('black-logo.png');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+            opacity: 0.08;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .sheet-content {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-weight: 600;
+            font-size: 26px;
+            margin-bottom: 32px;
+            text-align: center;
+            width: 100%;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        .flow-container {
+            width: 100%;
+            position: relative;
+            min-height: 280px;
+        }
+
+        .step {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.96) translateY(20px);
+            transition: var(--transition-smooth);
+            pointer-events: none;
+        }
+
+        .step.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateY(0);
+            position: relative;
+            pointer-events: auto;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* Premium Custom Dropdown with Large Curves */
+        .custom-select-wrapper {
+            position: relative;
+            user-select: none;
+            width: 100%;
+        }
+
+        .custom-select-trigger {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            background: var(--brand-rose-light);
+            border: 1px solid var(--brand-rose-muted);
+            border-radius: var(--radius-lg);
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .custom-select-trigger:active { transform: scale(0.98); }
+
+        .custom-options {
+            position: absolute;
+            top: calc(100% + 12px);
+            left: 0; right: 0;
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-card);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: var(--transition-smooth);
+            z-index: 30;
+            max-height: 260px; 
+            overflow-y: auto;
+            border: 1px solid var(--brand-rose-muted);
+            padding: 8px 0;
+        }
+        
+        .custom-options::-webkit-scrollbar { width: 4px; }
+        .custom-options::-webkit-scrollbar-thumb { background: var(--brand-rose); border-radius: 10px; }
+
+        .custom-options.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .custom-option {
+            padding: 16px 24px;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: center;
+        }
+        
+        .custom-option:hover { background: var(--brand-rose-light); color: var(--brand-rose-dark); }
+
+        /* Premium Rounded Inputs */
+        .form-control {
+            width: 100%;
+            background: var(--brand-rose-light);
+            border: 1px solid var(--brand-rose-muted);
+            padding: 20px 24px;
+            font-family: var(--font-main);
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-main);
+            outline: none;
+            transition: var(--transition-fast);
+            border-radius: var(--radius-lg);
+            appearance: none;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .form-control:focus {
+            border-color: var(--brand-rose-dark);
+            background: var(--bg-card);
+            box-shadow: 0 8px 24px rgba(209, 163, 148, 0.12);
+        }
+
+        .form-control::placeholder {
+            color: var(--text-light);
+            font-weight: 400;
+        }
+
+        /* Toggle Search Method */
+        .toggle-group {
+            display: flex;
+            background: var(--brand-rose-light);
+            border-radius: var(--radius-md);
+            padding: 6px;
+            margin-bottom: 24px;
+            border: 1px solid var(--brand-rose-muted);
+        }
+
+        .toggle-label {
+            flex: 1;
+            text-align: center;
+            padding: 14px;
+            border-radius: 18px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .toggle-input { display: none; }
+
+        .toggle-input:checked + .toggle-label {
+            background: var(--bg-card);
+            color: var(--brand-rose-dark);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            font-weight: 600;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--brand-rose-dark) 0%, var(--brand-rose) 100%);
+            color: var(--bg-card);
+            border: none;
+            border-radius: var(--radius-lg);
+            font-family: var(--font-main);
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-btn);
+        }
+
+        .btn:disabled {
+            background: var(--brand-rose-muted);
+            cursor: not-allowed;
+            box-shadow: none;
+            color: var(--text-muted);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.96);
+            box-shadow: 0 6px 12px rgba(181, 132, 116, 0.2);
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: skewX(-20deg);
+            transition: 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .btn:hover:not(:disabled)::after { left: 150%; }
+
+        .btn-outline {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--brand-rose-muted);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+        
+        .btn-outline:active {
+            background: var(--brand-rose-light);
+        }
+
+        .btn-small {
+            padding: 16px;
+            font-size: 14px;
+            gap: 8px;
+            border-radius: var(--radius-md);
+        }
+
+        .step-footer { margin-top: 24px; text-align: center; }
+
+        .btn-text {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-main);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color var(--transition-fast);
+        }
+        .btn-text:hover { color: var(--brand-rose-dark); }
+
+        .result-container {
+            display: none;
+            width: 100%;
+            animation: appSlideUp 0.8s var(--transition-smooth) forwards;
+            display: flex; 
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 24px;
+            display: inline-block;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            color: #FFFFFF;
+            animation: badgePopIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        @keyframes badgePopIn {
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .status-process { background: linear-gradient(135deg, #7A192A 0%, #4A0E15 100%); }
+        .status-ready { background: linear-gradient(135deg, #D4AF37 0%, #AA771C 100%); }
+        .status-delivered { background: linear-gradient(135deg, #1A4A38 0%, #0D2B1F 100%); }
+        .status-cancelled { background: linear-gradient(135deg, #7A192A 0%, #4A0E15 100%); }
+
+        .product-name {
+            font-family: var(--font-main);
+            font-size: 28px;
+            font-weight: 500;
+            color: var(--text-main);
+            text-align: center;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .customer-name {
+            font-size: 15px;
+            color: var(--brand-rose-dark);
+            margin-bottom: 32px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .specs-list {
+            width: 100%;
+            background: var(--brand-rose-light);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 32px;
+            border: 1px solid var(--brand-rose-muted);
+        }
+
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .spec-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .spec-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .actions-full { grid-column: span 2; }
+
+        .empty-state { text-align: center; padding: 40px 20px; }
+        .empty-state p { color: var(--text-muted); margin-bottom: 24px; font-weight: 500;}
+
+        /* Invoice Export Template Fix */
+        /* Changed to use absolute <img> instead of background-image for perfect html2canvas capture */
+        #exportTemplate {
+            position: absolute; left: -9999px; top: -9999px; width: 800px;
+            background: #FFFFFF; padding: 60px; font-family: 'Poppins', sans-serif;
+            color: #000000; box-sizing: border-box; overflow: hidden;
+        }
+
+        .invoice-watermark-img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60%;
+            height: auto;
+            opacity: 0.08;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .export-content { position: relative; z-index: 1; }
+
+        .inv-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 50px; }
+        .inv-logo-left img { height: 70px; width: auto; object-fit: contain; }
+        .inv-brand-right { text-align: right; }
+        .inv-brand-right h2 { font-size: 32px; font-weight: 700; margin: 0; line-height: 1.1; letter-spacing: 1px;}
+        .inv-brand-right p { font-size: 14px; color: #555; text-transform: uppercase; margin-top: 6px; font-weight: 500;}
+
+        .inv-company-info { font-size: 13px; color: #333; margin-bottom: 40px; line-height: 1.6; }
+        .inv-company-info p { margin: 0; }
+        .inv-divider { height: 2px; background: #000; width: 100%; margin-bottom: 4px; }
+        .inv-divider-gold { height: 1px; background: var(--brand-rose-dark); width: 100%; margin-bottom: 40px; }
+        .inv-title { font-size: 24px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 30px; text-align: center; }
+
+        .inv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; background: #FAFAFA; padding: 32px; border-radius: 16px; border: 1px solid #EAEAEA; }
+        .inv-section h3 { font-size: 14px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; border-bottom: 1px solid #EAEAEA; padding-bottom: 12px; }
+        .inv-item { margin-bottom: 24px; }
+        .inv-item:last-child { margin-bottom: 0; }
+        .inv-label { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+        .inv-value { font-size: 18px; font-weight: 600; color: #000; }
+        .inv-status { display: inline-block; padding: 10px 24px; border-radius: 50px; font-size: 14px; font-weight: 600; text-transform: uppercase; margin-top: 6px; color: #FFFFFF; }
+        .inv-footer { margin-top: 70px; text-align: center; font-size: 12px; color: #777; border-top: 1px solid #EAEAEA; padding-top: 24px; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #exportTemplate, #exportTemplate * { visibility: visible; }
+            #exportTemplate { position: absolute; left: 0; top: 0; width: 100%; padding: 0; border: none; }
+        }
+
+        @keyframes appSlideUp {
+            from { opacity: 0; transform: translateY(40px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .loader {
+            width: 22px; height: 22px; border: 2.5px solid rgba(255,255,255,0.4);
+            border-top-color: #FFFFFF; border-radius: 50%;
+            animation: spin 0.8s linear infinite; display: none; position: absolute;
+        }
+        .btn-loading span { opacity: 0; }
+        .btn-loading .loader { display: block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        /* Desktop Adaptation */
+        @media (min-width: 768px) {
+            .content-sheet {
+                max-width: 600px;
+                margin: -100px auto 0;
+                border-radius: var(--radius-huge);
+                box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            }
+            .hero-banner { height: 450px; }
+        }
+        
+        @media (max-width: 430px) {
+            .content-sheet { padding: 40px 20px 60px; }
+            h1 { font-size: 24px; margin-bottom: 24px; }
+            .actions-grid { grid-template-columns: 1fr; }
+            .actions-full { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <img src="logo.png" alt="TMJH Logo" class="header-logo-img" onerror="this.style.display='none'">
+        <div class="brand-text">
+            <span class="brand-abbr">TMJH</span>
+            <span class="brand-full">The Modern Jewellery House</span>
+        </div>
+    </header>
+
+    <!-- Large Premium Hero Banner -->
+    <div class="hero-banner"></div>
+
+    <!-- White Content Area -->
+    <main class="content-sheet">
+        
+        <div class="sheet-watermark"></div>
+
+        <div class="sheet-content">
+            <h1 id="mainHeading">Track Your Order</h1>
+
+            <!-- STEP-BY-STEP SEARCH FLOW -->
+            <div class="flow-container" id="searchFlow">
+                
+                <!-- STEP 1: Custom Scrollable Dropdown -->
+                <div class="step active" id="step1">
+                    <label class="input-label">Select Financial Year</label>
+                    
+                    <div class="custom-select-wrapper">
+                        <div class="custom-select-trigger" id="customSelectTrigger">
+                            <span id="customSelectLabel">Choose a year</span>
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </div>
+                        
+                        <div class="custom-options" id="customOptions">
+                            <div class="custom-option" data-value="All">All Years</div>
+                            <div class="custom-option" data-value="2026-27">2026-27</div>
+                            <div class="custom-option" data-value="2025-26">2025-26</div>
+                            <div class="custom-option" data-value="2024-25">2024-25</div>
+                            <div class="custom-option" data-value="2023-24">2023-24</div>
+                            <div class="custom-option" data-value="2022-23">2022-23</div>
+                            <div class="custom-option" data-value="2021-22">2021-22</div>
+                            <div class="custom-option" data-value="2020-21">2020-21</div>
+                            <div class="custom-option" data-value="2019-20">2019-20</div>
+                            <div class="custom-option" data-value="2018-19">2018-19</div>
+                            <div class="custom-option" data-value="2017-18">2017-18</div>
+                        </div>
+                    </div>
+                    
+                    <input type="hidden" id="yearSelect" value="">
+                </div>
+
+                <!-- STEP 2: Enter Name -->
+                <div class="step" id="step2">
+                    <label class="input-label">Enter Customer Name</label>
+                    <input type="text" id="customerName" class="form-control" placeholder="e.g. Rahul Das" autocomplete="off">
+                    
+                    <button class="btn" onclick="nextStep(3)">Continue</button>
+                    <div class="step-footer">
+                        <button class="btn-text" onclick="nextStep(1)">Go Back</button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Search Method & Execute -->
+                <div class="step" id="step3">
+                    <label class="input-label">Search By</label>
+                    <div class="toggle-group">
+                        <input type="radio" name="searchBy" id="byMobile" value="mobile" class="toggle-input" checked>
+                        <label for="byMobile" class="toggle-label">Mobile</label>
+                        
+                        <input type="radio" name="searchBy" id="byOrder" value="orderId" class="toggle-input">
+                        <label for="byOrder" class="toggle-label">Order ID</label>
+                    </div>
+
+                    <input type="tel" id="searchInput" class="form-control" placeholder="Enter Mobile Number" autocomplete="off">
+
+                    <button class="btn" id="trackBtn" onclick="executeSearch()">
+                        <span>Track Order</span>
+                        <div class="loader"></div>
+                    </button>
+                    <div class="step-footer">
+                        <button class="btn-text" onclick="nextStep(2)">Go Back</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESULT AREA -->
+            <div class="result-container" id="resultsArea" style="display: none;">
+                <div id="resultsContent" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+                    <!-- Order cards injected here -->
+                </div>
+                
+                <div class="step-footer" style="margin-top: 16px;">
+                    <button class="btn-text" onclick="resetFlow()">Track Another Order</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- HIDDEN EXPORT TEMPLATE -->
+    <div id="exportTemplate">
+        <!-- Using IMG tag instead of CSS background ensures html2canvas renders the watermark reliably -->
+        <img src="black-logo.png" class="invoice-watermark-img" alt="" onerror="this.style.display='none'">
+        
+        <div class="export-content">
+            <div class="inv-header">
+                <div class="inv-logo-left"><img src="logo.png" alt="TMJH Logo" onerror="this.style.display='none'"></div>
+                <div class="inv-brand-right">
+                    <h2>TMJH</h2>
+                    <p>The Modern Jewellery House</p>
+                </div>
+            </div>
+            
+            <div class="inv-company-info">
+                <p><strong>The Modern Jewellery House</strong></p>
+                <p>Kamakhyaguri, Uttar Kamakhyaguri</p>
+                <p>Alipurduar – 736202</p>
+                <p>West Bengal</p>
+                <br>
+                <p><strong>GSTIN:</strong> 19AEVPK0388L1ZN</p>
+                <p><strong>Phone:</strong> +91 70638 97971</p>
+            </div>
+            
+            <div class="inv-divider"></div>
+            <div class="inv-divider-gold"></div>
+            
+            <div class="inv-title">Order Summary</div>
+            
+            <div class="inv-grid">
+                <div class="inv-section">
+                    <h3>Customer Information</h3>
+                    <div class="inv-item">
+                        <div class="inv-label">Customer Name</div>
+                        <div class="inv-value" id="expName"></div>
+                    </div>
+                    <div class="inv-item">
+                        <div class="inv-label">Mobile Number</div>
+                        <div class="inv-value" id="expMobile"></div>
+                    </div>
+                </div>
+                <div class="inv-section">
+                    <h3>Order Details</h3>
+                    <div class="inv-item">
+                        <div class="inv-label">Order ID</div>
+                        <div class="inv-value" id="expOrderId"></div>
+                    </div>
+                    <div class="inv-item">
+                        <div class="inv-label">Product Name</div>
+                        <div class="inv-value" id="expProduct"></div>
+                    </div>
+                    <div class="inv-item">
+                        <div class="inv-label">Booking Date</div>
+                        <div class="inv-value" id="expDate"></div>
+                    </div>
+                    <div class="inv-item">
+                        <div class="inv-label">Current Status</div>
+                        <div class="inv-status" id="expStatus"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="inv-footer">
+                This is a system-generated document for order tracking purposes. &copy; The Modern Jewellery House.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // API CONFIGURATION
+        // ==========================================
+        // Replace with your Google Apps Script Web App URL
+        const API_URL = "https://script.google.com/macros/s/AKfycbwXcMsZVkzVkPR-VoJD0_R_XO2tRO1XNv6XuY4kVMvsqd8l6_qiiwaL_mWLbaz6Hi0a/exec";
+
+        // --- CUSTOM SCROLLABLE DROPDOWN LOGIC ---
+        const customSelectTrigger = document.getElementById('customSelectTrigger');
+        const customOptions = document.getElementById('customOptions');
+        const hiddenYearInput = document.getElementById('yearSelect');
+        const customSelectLabel = document.getElementById('customSelectLabel');
+        const optionsList = document.querySelectorAll('.custom-option');
+
+        customSelectTrigger.addEventListener('click', () => {
+            customOptions.classList.toggle('open');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.custom-select-wrapper')) {
+                customOptions.classList.remove('open');
+            }
+        });
+
+        optionsList.forEach(option => {
+            option.addEventListener('click', function() {
+                const value = this.getAttribute('data-value');
+                const text = this.textContent;
+                
+                customSelectLabel.textContent = text;
+                hiddenYearInput.value = value;
+                customOptions.classList.remove('open');
+                
+                setTimeout(() => nextStep(2), 350);
+            });
+        });
+
+        // --- STEP FLOW & VALIDATION LOGIC ---
+        const searchRadios = document.querySelectorAll('input[name="searchBy"]');
+        const searchInput = document.getElementById('searchInput');
+
+        searchRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if(e.target.value === 'mobile') {
+                    searchInput.placeholder = "Enter Mobile Number";
+                    searchInput.type = "tel";
+                } else {
+                    searchInput.placeholder = "Enter Order ID (e.g. TMJH-...)";
+                    searchInput.type = "text";
+                }
+                searchInput.value = ''; 
+            });
+        });
+
+        function nextStep(stepNumber) {
+            // Frontend Validation
+            if (stepNumber === 2) {
+                if (!hiddenYearInput.value) {
+                    alert('Please select a financial year.');
+                    return;
+                }
+            }
+            if (stepNumber === 3) {
+                const name = document.getElementById('customerName').value.trim();
+                if (!name) {
+                    alert('Please enter your name.');
+                    return;
+                }
+            }
+            document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+            document.getElementById('step' + stepNumber).classList.add('active');
+        }
+
+        function resetFlow() {
+            document.getElementById('resultsArea').style.display = 'none';
+            document.getElementById('searchFlow').style.display = 'block';
+            document.getElementById('mainHeading').style.display = 'block';
+            
+            hiddenYearInput.value = '';
+            customSelectLabel.textContent = 'Choose a year';
+            document.getElementById('customerName').value = '';
+            searchInput.value = '';
+            document.getElementById('byMobile').checked = true;
+            searchInput.placeholder = "Enter Mobile Number";
+            
+            nextStep(1);
+        }
+
+        // --- SEARCH LOGIC (API FETCH & TIMEOUT) ---
+        async function executeSearch() {
+            const year = hiddenYearInput.value; 
+            const name = document.getElementById('customerName').value.trim();
+            const searchBy = document.querySelector('input[name="searchBy"]:checked').value;
+            const query = searchInput.value.trim();
+            const btn = document.getElementById('trackBtn');
+
+            // Pre-Fetch Validation
+            if (!query) {
+                alert(`Please enter your ${searchBy === 'mobile' ? 'Mobile Number' : 'Order ID'}.`);
+                return;
+            }
+
+            if (searchBy === 'mobile') {
+                const cleanedMobile = query.replace(/[\s\-\+]/g, '').replace(/^91/, '');
+                if (cleanedMobile.length !== 10 || isNaN(cleanedMobile)) {
+                    alert('Please enter a valid 10-digit mobile number.');
+                    return;
+                }
+            }
+
+            // UI Loading State (Disable to prevent multiple clicks)
+            btn.classList.add('btn-loading');
+            btn.disabled = true;
+
+            const url = new URL(API_URL);
+            url.searchParams.append("year", year);
+            url.searchParams.append("customerName", name);
+            url.searchParams.append("searchBy", searchBy);
+            url.searchParams.append("query", query);
+
+            // Implement 15-second Network Timeout
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+            try {
+                const response = await fetch(url, { signal: controller.signal });
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResults(data.orders);
+                } else {
+                    displayError(data.message);
+                }
+            } catch (err) {
+                console.error("Fetch Error:", err);
+                if (err.name === 'AbortError') {
+                    displayError("Server is taking longer than expected. Please try again.");
+                } else {
+                    displayError("Unable to connect to the database. Please try again later.");
+                }
+            } finally {
+                clearTimeout(timeoutId);
+                btn.classList.remove('btn-loading');
+                btn.disabled = false;
+            }
+        }
+
+        function displayError(message) {
+            document.getElementById('searchFlow').style.display = 'none';
+            document.getElementById('mainHeading').style.display = 'none'; 
+            const resultsArea = document.getElementById('resultsArea');
+            const resultsContent = document.getElementById('resultsContent');
+            
+            resultsContent.innerHTML = `
+                <div class="empty-state">
+                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--text-light)" stroke-width="1.5" style="margin-bottom:20px;">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <div style="color: #7A192A; margin-bottom: 24px; font-size: 15px; font-weight: 500;">${message}</div>
+                    <button class="btn btn-outline" onclick="resetFlow()">Try Again</button>
+                </div>
+            `;
+            resultsArea.style.display = 'flex';
+        }
+
+        // --- DISPLAY RESULTS ---
+        function displayResults(orders) {
+            document.getElementById('searchFlow').style.display = 'none';
+            document.getElementById('mainHeading').style.display = 'none'; 
+            const resultsArea = document.getElementById('resultsArea');
+            const resultsContent = document.getElementById('resultsContent');
+            
+            resultsContent.innerHTML = '';
+            resultsArea.style.display = 'flex';
+
+            orders.forEach(order => {
+                let statusClass = 'status-process';
+                let statusBg = 'linear-gradient(135deg, #7A192A 0%, #4A0E15 100%)';
+                let statusTxt = '#FFFFFF';
+
+                switch(order.status) {
+                    case 'Ready': 
+                        statusClass = 'status-ready'; statusBg = 'linear-gradient(135deg, #D4AF37 0%, #AA771C 100%)'; break;
+                    case 'Delivered': 
+                        statusClass = 'status-delivered'; statusBg = 'linear-gradient(135deg, #1A4A38 0%, #0D2B1F 100%)'; break;
+                    case 'Cancelled': 
+                        statusClass = 'status-cancelled'; statusBg = 'linear-gradient(135deg, #7A192A 0%, #4A0E15 100%)'; break;
+                }
+
+                const wrapper = document.createElement('div');
+                wrapper.style.width = '100%';
+                wrapper.style.display = 'flex';
+                wrapper.style.flexDirection = 'column';
+                wrapper.style.alignItems = 'center';
+                wrapper.style.marginBottom = '40px';
+
+                wrapper.innerHTML = `
+                    <div class="status-badge ${statusClass}">${order.status}</div>
+                    
+                    <h2 class="product-name">${order.productName}</h2>
+                    <p class="customer-name">${order.customerName}</p>
+                    
+                    <div class="specs-list">
+                        <div class="spec-row">
+                            <span class="spec-label">Order ID</span>
+                            <span class="spec-value">${order.orderId}</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Booking Date</span>
+                            <span class="spec-value">${order.bookingDate}</span>
+                        </div>
+                    </div>
+
+                    <div class="actions-grid">
+                        <button class="btn btn-outline btn-small" onclick='exportFile("pdf", ${JSON.stringify(order).replace(/'/g, "&#39;")}, "${statusBg}", "${statusTxt}")'>
+                            PDF
+                        </button>
+                        <button class="btn btn-outline btn-small" onclick='exportFile("image", ${JSON.stringify(order).replace(/'/g, "&#39;")}, "${statusBg}", "${statusTxt}")'>
+                            Image
+                        </button>
+                        <button class="btn btn-small actions-full" onclick='exportFile("print", ${JSON.stringify(order).replace(/'/g, "&#39;")}, "${statusBg}", "${statusTxt}")'>
+                            Print Layout
+                        </button>
+                    </div>
+                `;
+                resultsContent.appendChild(wrapper);
+            });
+        }
+
+        // --- EXPORT LOGIC ---
+        function fillExportTemplate(order, bg, txt) {
+            document.getElementById('expOrderId').textContent = order.orderId;
+            document.getElementById('expName').textContent = order.customerName;
+            document.getElementById('expMobile').textContent = order.mobileNumber;
+            document.getElementById('expProduct').textContent = order.productName;
+            document.getElementById('expDate').textContent = order.bookingDate;
+            
+            const statusEl = document.getElementById('expStatus');
+            statusEl.textContent = order.status;
+            statusEl.style.background = bg;
+            statusEl.style.color = txt;
+        }
+
+        async function exportFile(type, order, statusBg, statusTxt) {
+            fillExportTemplate(order, statusBg, statusTxt);
+            const template = document.getElementById('exportTemplate');
+
+            if (type === 'print') {
+                window.print();
+                return;
+            }
+
+            template.style.left = '0px';
+            template.style.top = '0px';
+            template.style.zIndex = '-1';
+
+            try {
+                const canvas = await html2canvas(template, { scale: 2, useCORS: true, logging: false });
+                const imgData = canvas.toDataURL('image/png');
+
+                if (type === 'image') {
+                    const link = document.createElement('a');
+                    link.download = `TMJH-Order-${order.orderId}.png`;
+                    link.href = imgData;
+                    link.click();
+                } else if (type === 'pdf') {
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF({
+                        orientation: 'portrait',
+                        unit: 'px',
+                        format: [canvas.width, canvas.height]
+                    });
+                    pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+                    pdf.save(`TMJH-Order-${order.orderId}.pdf`);
+                }
+            } catch (err) {
+                alert("An error occurred generating the document. Please try again.");
+                console.error(err);
+            } finally {
+                template.style.left = '-9999px';
+                template.style.top = '-9999px';
+            }
+        }
+    </script>
+</body>
+</html>
